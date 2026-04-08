@@ -35,7 +35,10 @@ class Team(str, Enum):
 
 
 class ResetRequest(BaseModel):
-    difficulty: DifficultyLevel = Field(..., description="Difficulty level of the task")
+    difficulty: DifficultyLevel = Field(
+        DifficultyLevel.EASY,
+        description="Difficulty level of the task"
+    )
     task_id: Optional[str] = Field(None, description="Specific task ID to load")
 
 

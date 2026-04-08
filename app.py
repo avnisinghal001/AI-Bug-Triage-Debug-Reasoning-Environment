@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException
+from typing import Optional
+
+from fastapi import Body, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from src.models import (
     ResetRequest, ResetResponse, StateResponse,
@@ -48,8 +50,9 @@ async def health():
 
 
 @app.post("/reset", response_model=ResetResponse)
-async def reset(request: ResetRequest):
+async def reset(request: Optional[ResetRequest] = Body(default=None)):
     try:
+        request = request or ResetRequest()
         result = env.reset(
             difficulty=request.difficulty.value,
             task_id=request.task_id
