@@ -3,12 +3,19 @@ from src.models import AgentAction, FeedbackDetail
 
 
 class Grader:
+    _MIN_REWARD = 1e-6
+    _MAX_REWARD = 1.0 - 1e-6
+
+    @staticmethod
+    def _normalize_reward(reward: float) -> float:
+        return min(max(reward, Grader._MIN_REWARD), Grader._MAX_REWARD)
+
     @staticmethod
     def grade_easy(action: AgentAction, ground_truth: Dict[str, Any]) -> Tuple[float, FeedbackDetail]:
         correct_category = ground_truth.get("category", "")
         category_match = action.category.lower() == correct_category.lower()
         
-        reward = 1.0 if category_match else 0.0
+        reward = Grader._normalize_reward(1.0 if category_match else 0.0)
         
         feedback = FeedbackDetail(
             category_correct=category_match,
@@ -31,7 +38,7 @@ class Grader:
         priority_score = 0.3 if priority_match else 0.0
         route_score = 0.3 if route_match else 0.0
         
-        reward = category_score + priority_score + route_score
+        reward = Grader._normalize_reward(category_score + priority_score + route_score)
         
         feedback = FeedbackDetail(
             category_correct=category_match,
@@ -63,7 +70,7 @@ class Grader:
             action.fix_suggestion or "", fix_keywords
         )
         
-        reward = category_score + priority_score + route_score + fix_score
+        reward = Grader._normalize_reward(category_score + priority_score + route_score + fix_score)
         
         feedback = FeedbackDetail(
             category_correct=category_match,
@@ -107,4 +114,4 @@ class Grader:
         elif difficulty == "hard":
             return Grader.grade_hard(action, ground_truth)
         else:
-            return 0.0, FeedbackDetail()
+            return Grader._normalize_reward(0.0), FeedbackDetail()
