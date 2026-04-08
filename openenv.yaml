@@ -1,0 +1,14 @@
+name: ai-bug-triage
+version: 1.0.0
+description: AI Bug Triage and Debug Reasoning Environment
+difficulty_levels:
+  - easy
+  - medium
+  - hard
+api_endpoints:
+  - /reset
+  - /state/{episode_id}
+  - /step
+environment_type: single-step
+max_steps: 1
+reward_range: [0.0, 1.0]

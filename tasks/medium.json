@@ -1,0 +1,26 @@
+[
+  {
+    "task_id": "medium_001",
+    "bug_report": "Application crashes when user tries to upload profile image larger than 5MB",
+    "context": "Frontend validation is missing and backend doesn't handle large file uploads gracefully. Multiple users affected.",
+    "category": "frontend_crash",
+    "priority": "high",
+    "route_to": "frontend_team"
+  },
+  {
+    "task_id": "medium_002",
+    "bug_report": "Session tokens are not being refreshed properly causing users to be logged out unexpectedly",
+    "context": "Users are being logged out every 30 minutes even during active sessions. Token refresh logic appears broken.",
+    "category": "auth_bug",
+    "priority": "high",
+    "route_to": "backend_team"
+  },
+  {
+    "task_id": "medium_003",
+    "bug_report": "Search functionality returns results very slowly, taking 5-10 seconds per query",
+    "context": "Database queries are not optimized and missing proper indexes. Affecting user experience significantly.",
+    "category": "performance_issue",
+    "priority": "medium",
+    "route_to": "platform_team"
+  }
+]

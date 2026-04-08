@@ -1,0 +1,32 @@
+[
+  {
+    "task_id": "hard_001",
+    "bug_report": "Memory leak detected in the notification service causing server crashes after 24 hours of operation",
+    "context": "Production servers are crashing daily. Heap dumps show event listeners not being cleaned up properly. Critical issue affecting all users.",
+    "category": "memory_leak",
+    "priority": "high",
+    "route_to": "platform_team",
+    "fix_keywords": ["event listeners", "dispose", "cleanup", "memory", "unsubscribe"],
+    "reference_fix": "Remove event listeners in cleanup phase and properly dispose of WebSocket connections when components unmount"
+  },
+  {
+    "task_id": "hard_002",
+    "bug_report": "SQL injection vulnerability found in the user search endpoint allowing unauthorized data access",
+    "context": "Security audit revealed that user input is not being sanitized in search queries. High severity security risk.",
+    "category": "security_vulnerability",
+    "priority": "high",
+    "route_to": "security_team",
+    "fix_keywords": ["sanitize", "parameterized", "prepared statements", "input validation", "sql injection"],
+    "reference_fix": "Use parameterized queries or prepared statements and implement input validation to sanitize all user inputs"
+  },
+  {
+    "task_id": "hard_003",
+    "bug_report": "Null reference exception thrown when accessing user profile page for newly registered users",
+    "context": "New users who haven't completed profile setup trigger null reference errors. Backend assumes all profile fields exist.",
+    "category": "null_reference_bug",
+    "priority": "medium",
+    "route_to": "backend_team",
+    "fix_keywords": ["null check", "optional", "default values", "validation", "safe navigation"],
+    "reference_fix": "Add null checks for optional profile fields and use default values or optional chaining to prevent null reference errors"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "task_id": "easy_001",
+    "bug_report": "Users are reporting that the login button is not responding when clicked on the main page",
+    "context": "The UI team noticed multiple users complaining about clicking the login button with no response",
+    "category": "frontend_crash",
+    "priority": "medium",
+    "route_to": "frontend_team"
+  },
+  {
+    "task_id": "easy_002",
+    "bug_report": "Database connection timeouts occurring during peak hours",
+    "context": "System logs show database connection pool exhausted during high traffic periods",
+    "category": "database_issue",
+    "priority": "high",
+    "route_to": "database_team"
+  },
+  {
+    "task_id": "easy_003",
+    "bug_report": "API endpoint /api/users returning 500 internal server error",
+    "context": "Multiple requests to the users endpoint are failing with server errors",
+    "category": "backend_api_failure",
+    "priority": "high",
+    "route_to": "backend_team"
+  }
+]

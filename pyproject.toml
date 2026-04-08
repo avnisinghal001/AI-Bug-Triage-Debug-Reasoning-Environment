@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-bug-triage"
+version = "1.0.0"
+description = "OpenEnv-compatible AI bug triage and debug reasoning environment"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.135,<1.0",
+    "pydantic>=2.12,<3.0",
+    "python-dotenv>=1.0,<2.0",
+    "uvicorn>=0.44,<1.0",
+]
+
+[tool.setuptools]
+py-modules = [
+    "__init__",
+    "app",
+    "client",
+    "env",
+    "graders",
+    "inference",
+    "llm_agent",
+    "models",
+    "task_loader",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

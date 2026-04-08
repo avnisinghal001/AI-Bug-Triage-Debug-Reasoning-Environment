@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment (IMPORTANT - Don't copy to Docker)
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Documentation (not needed in container)
+*.md
+*.txt
+!requirements.txt
+
+# Batch files (Windows only)
+*.bat
+
+# Environment files (use Docker secrets/env vars instead)
+.env
+.env.example
+
+# Test files
+test_runner.py
+verify_project.py
+setup_and_test.bat
+
+# OS
+.DS_Store
+Thumbs.db
