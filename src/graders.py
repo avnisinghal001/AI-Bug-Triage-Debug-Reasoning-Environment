@@ -34,9 +34,9 @@ class Grader:
         priority_match = action.priority.lower() == correct_priority.lower()
         route_match = action.route_to.lower() == correct_route.lower()
         
-        category_score = 0.4 if category_match else 0.0
-        priority_score = 0.3 if priority_match else 0.0
-        route_score = 0.3 if route_match else 0.0
+        category_score = Grader._normalize_reward(0.4 if category_match else 0.0)
+        priority_score = Grader._normalize_reward(0.3 if priority_match else 0.0)
+        route_score = Grader._normalize_reward(0.3 if route_match else 0.0)
         
         reward = Grader._normalize_reward(category_score + priority_score + route_score)
         
@@ -62,9 +62,9 @@ class Grader:
         priority_match = action.priority.lower() == correct_priority.lower()
         route_match = action.route_to.lower() == correct_route.lower()
         
-        category_score = 0.2 if category_match else 0.0
-        priority_score = 0.15 if priority_match else 0.0
-        route_score = 0.15 if route_match else 0.0
+        category_score = Grader._normalize_reward(0.2 if category_match else 0.0)
+        priority_score = Grader._normalize_reward(0.15 if priority_match else 0.0)
+        route_score = Grader._normalize_reward(0.15 if route_match else 0.0)
         
         fix_score, matched_keywords = Grader._score_fix_suggestion(
             action.fix_suggestion or "", fix_keywords
@@ -88,7 +88,7 @@ class Grader:
     @staticmethod
     def _score_fix_suggestion(fix_text: str, keywords: List[str]) -> Tuple[float, List[str]]:
         if not keywords:
-            return 0.0, []
+            return Grader._MIN_REWARD, []
         
         fix_lower = fix_text.lower()
         matched = []
@@ -98,10 +98,10 @@ class Grader:
                 matched.append(keyword)
         
         if not matched:
-            return 0.0, []
+            return Grader._MIN_REWARD, []
         
         match_ratio = len(matched) / len(keywords)
-        score = 0.5 * match_ratio
+        score = Grader._normalize_reward(0.5 * match_ratio)
         
         return score, matched
 
