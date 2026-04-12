@@ -259,7 +259,7 @@ AI-Bug/
 2. ✅ Start server: `python app.py`
 3. ✅ Test health: `curl http://localhost:7860/health`
 4. ✅ Run inference: `python inference.py`
-5. 🎉 Submit to hackathon!
+5. Submit to hackathon!
 
 ---
 
@@ -270,4 +270,4 @@ For issues or questions:
 2. Review the Common Issues section above
 3. Verify all files with verify_project.py
 
-Good luck with your hackathon! 🚀
+Good luck with your hackathon! 

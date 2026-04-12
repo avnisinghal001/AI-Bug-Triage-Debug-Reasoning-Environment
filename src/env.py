@@ -6,6 +6,8 @@ from src.models import AgentAction, StateResponse, StepResponse, FeedbackDetail
 
 
 class BugTriageEnv:
+    _MIN_REWARD = 1e-6
+
     def __init__(self, task_loader: TaskLoader):
         self.task_loader = task_loader
         self.episodes: Dict[str, Dict[str, Any]] = {}
@@ -33,7 +35,7 @@ class BugTriageEnv:
             "current_step": 0,
             "max_steps": 1,
             "done": False,
-            "reward": 0.0
+            "reward": 0
         }
         
         return {
@@ -73,7 +75,7 @@ class BugTriageEnv:
         if episode["done"]:
             return StepResponse(
                 episode_id=episode_id,
-                reward=0.0,
+                reward=self._MIN_REWARD,
                 done=True,
                 feedback=FeedbackDetail(),
                 message="Episode already completed"

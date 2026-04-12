@@ -11,4 +11,4 @@ api_endpoints:
   - /step
 environment_type: single-step
 max_steps: 1
-reward_range: [0.0, 1.0]
+reward_range: [0.000001, 0.999999]
