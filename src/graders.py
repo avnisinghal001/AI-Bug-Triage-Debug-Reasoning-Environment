@@ -3,7 +3,7 @@ from src.models import AgentAction, FeedbackDetail
 
 
 class Grader:
-    _EPS = 1e-6
+    _EPS = 0.01
 
     @staticmethod
     def _open_interval(score: float) -> float:
@@ -18,8 +18,8 @@ class Grader:
     def grade_easy(action: AgentAction, ground_truth: Dict[str, Any]) -> Tuple[float, FeedbackDetail]:
         correct_category = ground_truth.get("category", "")
 
-        action_category = (action.category or "").lower()
-        gt_category = correct_category.lower()
+        action_category = (action.category or "").lower().strip()
+        gt_category = correct_category.lower().strip()
 
         category_match = action_category == gt_category
 
@@ -39,9 +39,9 @@ class Grader:
         correct_priority = ground_truth.get("priority", "")
         correct_route = ground_truth.get("route_to", "")
 
-        category_match = (action.category or "").lower() == correct_category.lower()
-        priority_match = (action.priority or "").lower() == correct_priority.lower()
-        route_match = (action.route_to or "").lower() == correct_route.lower()
+        category_match = (action.category or "").lower().strip() == correct_category.lower().strip()
+        priority_match = (action.priority or "").lower().strip() == correct_priority.lower().strip()
+        route_match = (action.route_to or "").lower().strip() == correct_route.lower().strip()
 
         raw_category_score = 0.4 if category_match else 0.0
         raw_priority_score = 0.3 if priority_match else 0.0
@@ -68,9 +68,9 @@ class Grader:
         correct_route = ground_truth.get("route_to", "")
         fix_keywords = ground_truth.get("fix_keywords", [])
 
-        category_match = (action.category or "").lower() == correct_category.lower()
-        priority_match = (action.priority or "").lower() == correct_priority.lower()
-        route_match = (action.route_to or "").lower() == correct_route.lower()
+        category_match = (action.category or "").lower().strip() == correct_category.lower().strip()
+        priority_match = (action.priority or "").lower().strip() == correct_priority.lower().strip()
+        route_match = (action.route_to or "").lower().strip() == correct_route.lower().strip()
 
         raw_category_score = 0.2 if category_match else 0.0
         raw_priority_score = 0.15 if priority_match else 0.0
@@ -113,7 +113,7 @@ class Grader:
 
         match_ratio = len(matched) / len(keywords)
         score = 0.5 * match_ratio
-        return score, matched
+        return Grader._open_interval(score), matched
 
     @staticmethod
     def grade(action: AgentAction, ground_truth: Dict[str, Any], difficulty: str) -> Tuple[float, FeedbackDetail]:
@@ -124,4 +124,4 @@ class Grader:
         elif difficulty == "hard":
             return Grader.grade_hard(action, ground_truth)
         else:
-            return Grader._open_interval(0.0), FeedbackDetail()
+            return Grader._EPS, FeedbackDetail()
