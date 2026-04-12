@@ -6,7 +6,7 @@ from src.models import AgentAction, StateResponse, StepResponse, FeedbackDetail
 
 
 class BugTriageEnv:
-    _MIN_REWARD = 1e-6
+    _MIN_REWARD = 0.01
 
     def __init__(self, task_loader: TaskLoader):
         self.task_loader = task_loader
