@@ -1,18 +1,57 @@
 import requests
 import os
 import sys
+import subprocess
+import time
 from dotenv import load_dotenv
 
 load_dotenv()
 
 
 class InferenceRunner:
+    _EPS = 1e-6
+
     def __init__(self, base_url: str, model_name: str, hf_token: str, llm_api_base_url: str = None):
         self.base_url = base_url.rstrip("/")
         self.model_name = model_name
         self.hf_token = hf_token
         self.llm_api_base_url = llm_api_base_url
         self.rewards_history = []
+        self.server_process = None
+
+    def _health_url(self) -> str:
+        return f"{self.base_url}/health"
+
+    def _is_server_ready(self) -> bool:
+        try:
+            response = requests.get(self._health_url(), timeout=2)
+            return response.ok
+        except requests.RequestException:
+            return False
+
+    def _is_local_server_target(self) -> bool:
+        return self.base_url in {"http://localhost:7860", "http://127.0.0.1:7860"}
+
+    def ensure_server(self):
+        if self._is_server_ready():
+            return
+
+        if not self._is_local_server_target():
+            raise RuntimeError(f"Environment server is unavailable at {self.base_url}")
+
+        self.server_process = subprocess.Popen(
+            [sys.executable, "app.py"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        deadline = time.time() + 20
+        while time.time() < deadline:
+            if self._is_server_ready():
+                return
+            time.sleep(0.5)
+
+        raise RuntimeError(f"Environment server failed to start at {self.base_url}")
 
     def run_task(self, difficulty: str, task_id: str):
         env_name = "ai-bug-triage"
@@ -63,16 +102,25 @@ class InferenceRunner:
             done = step_data["done"]
             
             action_str = f"category={action.category},priority={action.priority},route_to={action.route_to}"
-            print(f"[STEP] step=1 action={action_str} reward={reward:.2f} done={str(done).lower()} error=null")
+            print(f"[STEP] step=1 action={action_str} reward={reward:.6f} done={str(done).lower()} error=null")
             
             success = reward > 0.0
-            rewards_str = f"{reward:.2f}"
+            rewards_str = f"{reward:.6f}"
             
             print(f"[END] success={str(success).lower()} steps=1 rewards={rewards_str}")
             
         except Exception as e:
-            print(f"[STEP] step=1 action=null reward=0.00 done=true error={str(e)}")
-            print(f"[END] success=false steps=1 rewards=0.00")
+            print(f"[STEP] step=1 action=null reward={self._EPS:.6f} done=true error={str(e)}")
+            print(f"[END] success=false steps=1 rewards={self._EPS:.6f}")
+
+    def close(self):
+        if self.server_process and self.server_process.poll() is None:
+            self.server_process.terminate()
+            try:
+                self.server_process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.server_process.kill()
+                self.server_process.wait(timeout=5)
 
 
 def main():
@@ -89,6 +137,7 @@ def main():
         sys.exit(1)
     
     runner = InferenceRunner(env_base_url, model_name, hf_token, llm_api_base_url)
+    runner.ensure_server()
     
     tasks = [
         ("easy", "easy_001"),
@@ -105,6 +154,8 @@ def main():
     for difficulty, task_id in tasks:
         runner.run_task(difficulty, task_id)
         print()
+
+    runner.close()
 
 
 if __name__ == "__main__":
