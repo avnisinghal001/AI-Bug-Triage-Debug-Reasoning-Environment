@@ -35,7 +35,7 @@ STDOUT FORMAT
   Example:
     [START] task=easy_001 env=ai-bug-triage model=Qwen2.5-72B-Instruct
     [STEP] step=1 action=category=frontend_crash,priority=medium,route_to=frontend_team reward=0.99 done=true error=null
-    [END] success=true steps=1 rewards=0.99
+    [END] success=true steps=1 score=0.99 rewards=0.99
 """
 
 import os
@@ -111,10 +111,10 @@ def log_step(step: int, action: str, reward: float, done: bool, error: Optional[
     )
 
 
-def log_end(success: bool, steps: int, rewards: List[float]) -> None:
+def log_end(success: bool, steps: int, score: float, rewards: List[float]) -> None:
     rewards_str = ",".join(f"{r:.2f}" for r in rewards)
     print(
-        f"[END] success={str(success).lower()} steps={steps} rewards={rewards_str}",
+        f"[END] success={str(success).lower()} steps={steps} score={score:.2f} rewards={rewards_str}",
         flush=True,
     )
 
@@ -288,7 +288,8 @@ def run_task(difficulty: str, task_id: str) -> None:
         log_step(step=steps_taken, action="null", reward=MIN_REWARD, done=True, error=str(exc))
 
     finally:
-        log_end(success=success, steps=steps_taken, rewards=rewards)
+        score = rewards[0] if rewards else MIN_REWARD
+        log_end(success=success, steps=steps_taken, score=score, rewards=rewards)
 
 
 def main() -> None:
