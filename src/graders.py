@@ -8,11 +8,19 @@ class Grader:
     @staticmethod
     def _open_interval(score: float) -> float:
         score = float(score)
-        if score <= 0.0:
+        if score < Grader._EPS:
             return Grader._EPS
-        if score >= 1.0:
+        if score > 1.0 - Grader._EPS:
             return 1.0 - Grader._EPS
         return score
+
+    @staticmethod
+    def _clamp_feedback(feedback: FeedbackDetail) -> FeedbackDetail:
+        for field in ("fix_score", "category_score", "priority_score", "route_score"):
+            val = getattr(feedback, field, None)
+            if val is not None:
+                setattr(feedback, field, Grader._open_interval(val))
+        return feedback
 
     @staticmethod
     def grade_easy(action: AgentAction, ground_truth: Dict[str, Any]) -> Tuple[float, FeedbackDetail]:
@@ -28,7 +36,7 @@ class Grader:
 
         feedback = FeedbackDetail(
             category_correct=category_match,
-            category_score=reward
+            category_score=reward,
         )
 
         return reward, feedback
@@ -118,10 +126,15 @@ class Grader:
     @staticmethod
     def grade(action: AgentAction, ground_truth: Dict[str, Any], difficulty: str) -> Tuple[float, FeedbackDetail]:
         if difficulty == "easy":
-            return Grader.grade_easy(action, ground_truth)
+            reward, feedback = Grader.grade_easy(action, ground_truth)
         elif difficulty == "medium":
-            return Grader.grade_medium(action, ground_truth)
+            reward, feedback = Grader.grade_medium(action, ground_truth)
         elif difficulty == "hard":
-            return Grader.grade_hard(action, ground_truth)
+            reward, feedback = Grader.grade_hard(action, ground_truth)
         else:
             return Grader._EPS, FeedbackDetail()
+
+        # Final safety net — guarantee reward and all feedback scores are in (0, 1)
+        reward = Grader._open_interval(reward)
+        feedback = Grader._clamp_feedback(feedback)
+        return reward, feedback
